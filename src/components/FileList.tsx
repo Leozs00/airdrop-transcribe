@@ -1,15 +1,16 @@
-
 import React from 'react';
-import { X, FileAudio } from 'lucide-react';
+import { X, FileAudio, Loader2 } from 'lucide-react';
 import { UploadedFile } from '@/hooks/useFileUpload';
+import TranscriptionViewer from './TranscriptionViewer';
 
 interface FileListProps {
   files: UploadedFile[];
   onRemoveFile: (id: string) => void;
   formatFileSize: (bytes: number) => string;
+  processingIds?: string[]; // lista de ids de arquivos em processamento
 }
 
-const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize }) => {
+const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize, processingIds = [] }) => {
   if (files.length === 0) return null;
 
   return (
@@ -17,32 +18,46 @@ const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize
       <h3 className="text-lg font-semibold text-gray-800 mb-4">
         Arquivos Selecionados ({files.length})
       </h3>
-      <div className="space-y-2">
-        {files.map((file) => (
-          <div
-            key={file.id}
-            className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow"
-          >
-            <div className="flex items-center space-x-3">
-              <FileAudio className="w-5 h-5 text-purple-500" />
-              <div>
-                <p className="text-sm font-medium text-gray-900 truncate max-w-xs">
-                  {file.name}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {formatFileSize(file.size)}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => onRemoveFile(file.id)}
-              className="p-1 text-gray-400 hover:text-red-500 transition-colors"
-              title="Remover arquivo"
+      <div className="space-y-4">
+        {files.map((file) => {
+          const isProcessing = processingIds.includes(file.id);
+          return (
+            <div
+              key={file.id}
+              className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow"
             >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+              <div className="flex items-center justify-between p-3 border-b border-gray-200">
+                <div className="flex items-center space-x-3">
+                  <FileAudio className="w-5 h-5 text-purple-500" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-900 truncate max-w-xs">
+                      {file.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {formatFileSize(file.size)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  {isProcessing && <Loader2 className="animate-spin w-5 h-5 text-purple-500" />}
+                  <button
+                    onClick={() => onRemoveFile(file.id)}
+                    className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    title="Remover arquivo"
+                    disabled={isProcessing}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              {file.botResponse && (
+                <div className="p-3">
+                  <TranscriptionViewer botResponse={file.botResponse} />
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

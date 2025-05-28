@@ -1,73 +1,146 @@
-# Welcome to your Lovable project
+# AudioDrop Searcher
 
-## Project info
+Um sistema avançado para processamento e análise de áudios longos, capaz de transcrever e gerar EPs (Elementos de Produção) detalhados usando IA.
 
-**URL**: https://lovable.dev/projects/d0acaacf-cd6f-4a0d-a5b2-e736b93196b0
+## 🎯 Objetivo
 
-## How can I edit this code?
+O AudioDrop Searcher é uma ferramenta que automatiza o processo de análise de áudios longos, especialmente úteis para produção de conteúdo. O sistema:
 
-There are several ways of editing your application.
+1. Recebe arquivos de áudio de qualquer duração
+2. Divide o áudio em chunks inteligentes para processamento eficiente
+3. Transcreve o conteúdo usando Whisper (OpenAI)
+4. Analisa a transcrição completa usando GPT-4.1 para gerar um EP detalhado
+5. Apresenta os resultados de forma organizada e interativa
 
-**Use Lovable**
+## 🏗️ Arquitetura
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/d0acaacf-cd6f-4a0d-a5b2-e736b93196b0) and start prompting.
+O projeto é construído com uma arquitetura moderna frontend/backend:
 
-Changes made via Lovable will be committed automatically to this repo.
+### Frontend (React + TypeScript)
+- Interface moderna e responsiva
+- Upload de múltiplos arquivos
+- Visualização da transcrição
+- Exibição do EP gerado
+- Feedback visual do progresso
 
-**Use your preferred IDE**
+### Backend (Python + FastAPI)
+- Processamento assíncrono de áudios
+- Chunking inteligente com sobreposição
+- Transcrição paralela de chunks
+- Integração com OpenAI (Whisper + GPT-4.1)
+- API RESTful
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🚀 Estado Atual
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+O projeto está em desenvolvimento ativo. Funcionalidades implementadas:
 
-Follow these steps:
+- ✅ Upload e processamento de áudios
+- ✅ Chunking inteligente (10min + 30s overlap)
+- ✅ Transcrição paralela de chunks
+- ✅ Análise completa via GPT-4.1
+- ✅ Interface básica funcional
+- ✅ Processamento de áudios longos (testado com 80MB/1h18min)
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Próximos passos planejados:
+- 🔄 Feedback incremental durante o processamento
+- 🔄 Melhorias na interface do usuário
+- 🔄 Sistema de filas para múltiplos uploads
+- 🔄 Tratamento de erros robusto
+- 🔄 Documentação completa
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## 🛠️ Instalação
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Pré-requisitos
+- Node.js 18+
+- Python 3.9+
+- OpenAI API Key
+- Agno API Key
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### Frontend
+```bash
+# Instalar dependências
+npm install
+
+# Iniciar em modo desenvolvimento
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Backend
+```bash
+# Criar e ativar ambiente virtual
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+.\venv\Scripts\activate   # Windows
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+# Instalar dependências
+pip install -r requirements.txt
 
-**Use GitHub Codespaces**
+# Configurar variáveis de ambiente
+cp .env.example .env
+# Editar .env com suas chaves de API
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+# Iniciar servidor
+uvicorn python.api.routes:app --reload
+```
 
-## What technologies are used for this project?
+## 📦 Dependências Principais
 
-This project is built with:
+### Frontend
+```json
+{
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.0.0",
+    "tailwindcss": "^3.3.0",
+    "axios": "^1.6.0"
+  }
+}
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Backend
+```
+fastapi==0.104.0
+uvicorn==0.24.0
+python-dotenv==1.0.0
+openai==1.3.0
+agno==0.1.0
+pydantic==2.4.2
+```
 
-## How can I deploy this project?
+## 🔧 Configuração
 
-Simply open [Lovable](https://lovable.dev/projects/d0acaacf-cd6f-4a0d-a5b2-e736b93196b0) and click on Share -> Publish.
+1. Clone o repositório
+2. Configure as variáveis de ambiente:
+   - `OPENAI_API_KEY`: Sua chave da OpenAI
+   - `AGNO_API_KEY`: Sua chave do Agno
+3. Instale as dependências do frontend e backend
+4. Inicie os servidores de desenvolvimento
 
-## Can I connect a custom domain to my Lovable project?
+## 🎮 Uso
 
-Yes, you can!
+1. Acesse a interface web (http://localhost:3000)
+2. Faça upload de um arquivo de áudio
+3. Aguarde o processamento (o sistema mostrará o progresso)
+4. Visualize a transcrição e o EP gerado
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 📝 Notas Técnicas
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### Processamento de Áudio
+- Chunks de 10 minutos com 30 segundos de sobreposição
+- Processamento paralelo de chunks
+- Transcrição via Whisper
+- Análise via GPT-4.1 com prompt especializado
+
+### Limitações Atuais
+- Processamento síncrono de múltiplos arquivos
+- Interface básica sem animações
+- Feedback limitado durante o processamento
+
+## 🤝 Contribuindo
+
+O projeto está em desenvolvimento ativo. Contribuições são bem-vindas! Por favor, leia o guia de contribuição antes de submeter pull requests.
+
+## 📄 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.

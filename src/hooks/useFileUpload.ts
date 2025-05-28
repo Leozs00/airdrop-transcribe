@@ -1,4 +1,3 @@
-
 import { useState, useCallback } from 'react';
 
 export interface UploadedFile {
@@ -7,6 +6,8 @@ export interface UploadedFile {
   name: string;
   size: number;
   type: string;
+  transcription?: string;
+  botResponse?: string;
 }
 
 export const useFileUpload = () => {
@@ -19,9 +20,31 @@ export const useFileUpload = () => {
       name: file.name,
       size: file.size,
       type: file.type,
+      transcription: undefined,
+      botResponse: undefined,
     }));
 
     setUploadedFiles(prev => [...prev, ...newFiles]);
+  }, []);
+
+  const updateTranscription = useCallback((fileId: string, transcription: string) => {
+    setUploadedFiles(prev => 
+      prev.map(file => 
+        file.id === fileId 
+          ? { ...file, transcription } 
+          : file
+      )
+    );
+  }, []);
+
+  const updateBotResponse = useCallback((fileId: string, botResponse: string) => {
+    setUploadedFiles(prev =>
+      prev.map(file =>
+        file.id === fileId
+          ? { ...file, botResponse }
+          : file
+      )
+    );
   }, []);
 
   const removeFile = useCallback((id: string) => {
@@ -46,5 +69,7 @@ export const useFileUpload = () => {
     removeFile,
     clearFiles,
     formatFileSize,
+    updateTranscription,
+    updateBotResponse,
   };
 };
