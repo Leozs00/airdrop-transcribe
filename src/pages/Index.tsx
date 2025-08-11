@@ -12,7 +12,8 @@ const Index = () => {
     clearFiles, 
     formatFileSize,
     updateTranscription,
-    updateBotResponse
+    updateBotResponse,
+    updateProgress
   } = useFileUpload();
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -58,23 +59,45 @@ const Index = () => {
           const formData = new FormData();
           formData.append('file', uploadedFile.file);
 
-          const response = await fetch('http://localhost:8000/process-audio', {
-            method: 'POST',
-            body: formData,
-          });
+          // Create a new XMLHttpRequest to track upload progress
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', 'http://localhost:8000/process-audio', true);
 
-          const data = await response.json();
+          // Track upload progress
+          xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+              const progress = Math.round((event.loaded / event.total) * 50); // Assume upload is first 50%
+              updateProgress(uploadedFile.id, progress);
+            }
+          };
 
-          if (data.success) {
-            updateTranscription(uploadedFile.id, data.full_transcription);
-            updateBotResponse(uploadedFile.id, data.ep_global);
-            toast({
-              title: "Processamento concluído",
-              description: `Arquivo ${uploadedFile.name} processado com sucesso.`,
-            });
-          } else {
-            throw new Error(data.error || 'Erro ao processar arquivo');
-          }
+          // Handle response
+          xhr.onload = async () => {
+            if (xhr.status === 200) {
+              // After upload is complete, indicate backend processing
+              updateProgress(uploadedFile.id, 50); // Set to 50% after upload, before backend processing
+              const data = JSON.parse(xhr.responseText);
+              if (data.success) {
+                updateTranscription(uploadedFile.id, data.full_transcription);
+                updateBotResponse(uploadedFile.id, data.ep_global);
+                updateProgress(uploadedFile.id, 100); // Set to 100% when complete
+                toast({
+                  title: "Processamento concluído",
+                  description: `Arquivo ${uploadedFile.name} processado com sucesso.`,
+                });
+              } else {
+                throw new Error(data.error || 'Erro ao processar arquivo');
+              }
+            } else {
+              throw new Error('Erro ao processar arquivo');
+            }
+          };
+
+          xhr.onerror = () => {
+            throw new Error('Erro na conexão com o servidor');
+          };
+
+          xhr.send(formData);
         })
       );
     } catch (error) {

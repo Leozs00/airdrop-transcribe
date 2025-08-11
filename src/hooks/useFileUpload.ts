@@ -8,6 +8,7 @@ export interface UploadedFile {
   type: string;
   transcription?: string;
   botResponse?: string;
+  progress?: number; // Progress percentage (0-100)
 }
 
 export const useFileUpload = () => {
@@ -22,6 +23,7 @@ export const useFileUpload = () => {
       type: file.type,
       transcription: undefined,
       botResponse: undefined,
+      progress: 0,
     }));
 
     setUploadedFiles(prev => [...prev, ...newFiles]);
@@ -42,6 +44,16 @@ export const useFileUpload = () => {
       prev.map(file =>
         file.id === fileId
           ? { ...file, botResponse }
+          : file
+      )
+    );
+  }, []);
+
+  const updateProgress = useCallback((fileId: string, progress: number) => {
+    setUploadedFiles(prev =>
+      prev.map(file =>
+        file.id === fileId
+          ? { ...file, progress }
           : file
       )
     );
@@ -71,5 +83,6 @@ export const useFileUpload = () => {
     formatFileSize,
     updateTranscription,
     updateBotResponse,
+    updateProgress,
   };
 };

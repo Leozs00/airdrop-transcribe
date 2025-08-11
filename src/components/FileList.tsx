@@ -7,10 +7,9 @@ interface FileListProps {
   files: UploadedFile[];
   onRemoveFile: (id: string) => void;
   formatFileSize: (bytes: number) => string;
-  processingIds?: string[]; // lista de ids de arquivos em processamento
 }
 
-const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize, processingIds = [] }) => {
+const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize }) => {
   if (files.length === 0) return null;
 
   return (
@@ -20,7 +19,7 @@ const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize
       </h3>
       <div className="space-y-4">
         {files.map((file) => {
-          const isProcessing = processingIds.includes(file.id);
+          const isProcessing = file.progress !== undefined && file.progress < 100;
           return (
             <div
               key={file.id}
@@ -39,7 +38,14 @@ const FileList: React.FC<FileListProps> = ({ files, onRemoveFile, formatFileSize
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  {isProcessing && <Loader2 className="animate-spin w-5 h-5 text-purple-500" />}
+                  {isProcessing && (
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-purple-500 font-medium">
+                        {file.progress || 0}%
+                      </span>
+                      <Loader2 className="animate-spin w-5 h-5 text-purple-500" />
+                    </div>
+                  )}
                   <button
                     onClick={() => onRemoveFile(file.id)}
                     className="p-1 text-gray-400 hover:text-red-500 transition-colors"
